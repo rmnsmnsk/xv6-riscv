@@ -105,6 +105,7 @@ extern uint64 sys_close(void);
 extern uint64 sys_sync(void);
 extern uint64 sys_vmprint(void);
 extern uint64 sys_checkPageFlags(void);
+extern uint64 sys_clearflags(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -134,6 +135,7 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sync]    = sys_sync,
   [SYS_vmprint] = sys_vmprint,
   [SYS_checkPageFlags] = sys_checkPageFlags,
+  [SYS_clearflags]     = sys_clearflags,
   // clang-format on
 };
 

@@ -23,3 +23,5 @@
 #define SYS_sync   22
 #define SYS_vmprint 23
 #define SYS_checkPageFlags 24
+#define SYS_clearflags 25
+

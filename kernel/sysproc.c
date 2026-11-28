@@ -194,7 +194,7 @@ uint64 sys_checkPageFlags(void) {
   struct proc* p = myproc();
   int found = 0;
 
-  if ((flags == 0) || (flags & ~(PTE_A | PTE_D) != 0)) {
+  if ((flags == 0) || ((flags & ~(PTE_A | PTE_D)) != 0)) {
     return -1;
   }
 
@@ -240,4 +240,60 @@ uint64 sys_checkPageFlags(void) {
   }
   
   return found;
+}
+
+int
+clear_page_flags(pagetable_t pagetable, uint64 addr, uint64 len, uint64 flags)
+{
+  uint64 n, va0, pa0;
+  pte_t *pte;
+
+  if ((flags == 0) || (flags & ~(PTE_D | PTE_A)) != 0) {
+    return -1;
+  }
+
+  while (len > 0) {
+    va0 = PGROUNDDOWN(addr);
+    if (va0 >= MAXVA)
+      return -1;
+
+    pa0 = walkaddr(pagetable, va0);
+    if (pa0 == 0) {
+      if ((pa0 = vmfault(pagetable, addr, va0, 0)) == 0) {
+        return -1;
+      }
+    }
+
+    pte = walk(pagetable, va0, 0);
+    if ((*pte & PTE_V) == 0 || (*pte & PTE_U) == 0)
+      return -1;
+
+    n = PGSIZE - (addr - va0);
+    if (n > len)
+      n = len;
+
+    *pte = *pte & ~flags;
+  
+    len -= n;
+    addr += n;
+  }
+  return 0;
+}
+
+uint64
+sys_clearflags(void)
+{
+  uint64 addr;
+  int len;
+  uint64 flags;
+
+  argaddr(0, &addr);
+  argint(1, &len);
+  argaddr(2, &flags);
+
+  struct proc *p = myproc();
+
+  int ret = clear_page_flags(p->pagetable, addr, len, flags);
+
+  return ret;
 }
