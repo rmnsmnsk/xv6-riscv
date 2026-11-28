@@ -28,7 +28,8 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int vmprint(void);
-int checkPageFlags(void *, uint64, int);
+int checkPageFlags(void*, uint64, int);
+int clearflags(void *buf, int len, uint64 flags);
 
 // ulib.c
 int stat(const char *, struct stat *);
