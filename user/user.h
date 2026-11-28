@@ -1,4 +1,6 @@
 #define SBRK_ERROR ((char *)-1)
+#define PAGEFLAG_A (1L << 6)
+#define PAGEFLAG_D (1L << 7)
 
 struct stat;
 
@@ -26,7 +28,7 @@ int pause(int);
 int uptime(void);
 int sync(void);
 int vmprint(void);
-int checkPageFlags(void*, uint64, int);
+int checkPageFlags(void *, uint64, int);
 
 // ulib.c
 int stat(const char *, struct stat *);
