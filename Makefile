@@ -157,6 +157,7 @@ UPROGS=\
 	$U/_sync\
 	$U/_vmprint\
 	$U/_clearflags\
+	$U/_pageflagtest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

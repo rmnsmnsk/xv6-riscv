@@ -1,4 +1,6 @@
 #define SBRK_ERROR ((char *)-1)
+#define PAGEFLAG_A (1L << 6)
+#define PAGEFLAG_D (1L << 7)
 
 struct stat;
 

@@ -182,12 +182,18 @@ sys_vmprint(void)
   return 0;
 }
 
-uint64 sys_checkPageFlags(void) {
-  uint64 buffer;
+uint64
+sys_checkPageFlags(void)
+{
+  uint64 buf;
   uint64 len;
+  uint64 end;
+  uint64 va;
   int flags;
+  int found = 0;
+  struct proc *p = myproc();
 
-  argaddr(0, &buffer);
+  argaddr(0, &buf);
   argaddr(1, &len);
   argint(2, &flags);
 
@@ -196,49 +202,31 @@ uint64 sys_checkPageFlags(void) {
 
   if ((flags == 0) || ((flags & ~(PTE_A | PTE_D)) != 0)) {
     return -1;
-  }
 
-  if (len == 0) {
+  if (len == 0)
     return 0;
-  }
 
-  if (buffer + len > MAXVA) {
+  if (buf >= MAXVA || len > MAXVA - buf)
     return -1;
-  }
 
-  uint64 end = buffer + len;
+  end = buf + len;
 
-  uint64 va = PGROUNDDOWN(buffer);
+  for (va = PGROUNDDOWN(buf); va < end; va += PGSIZE) {
+    pte_t *pte = walk(p->pagetable, va, 0);
 
-
-  for (; va < end; va += PGSIZE) {
-    pte_t* pte = walk(p->pagetable, va, 0);
-
-    // страницы нет
-    if (pte == 0) {
+    if (pte == 0)
       return -1;
-    }
-
-    if ((*pte & PTE_V) == 0) {
+    if ((*pte & PTE_V) == 0)
       return -1;
-    }
-
-    // unavailavle for USER
-    if ((*pte & PTE_U) == 0) {
+    if ((*pte & PTE_U) == 0)
       return -1;
-    }
-
-    if ((*pte & (PTE_R | PTE_W | PTE_X)) == 0) {
+    if ((*pte & (PTE_R | PTE_W | PTE_X)) == 0)
       return -1;
-    }
 
-    if ((*pte & flags) != 0) {
+    if ((*pte & flags) != 0)
       found = 1;
-    }
-    
-
   }
-  
+
   return found;
 }
 
