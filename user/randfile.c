@@ -143,3 +143,39 @@ create_file(const char *name, uint64 size, uint64 seed)
 
   return 0;
 }
+
+int
+main(int argc, char **argv)
+{
+  uint64 size;
+  uint64 seed;
+
+  if (argc < 2) {
+    usage();
+    return 1;
+  }
+
+  if (strcmp(argv[1], "create") == 0) {
+    if (argc != 5) {
+      usage();
+      return 1;
+    }
+
+    if (parse_u64(argv[3], &size) < 0) {
+      fprintf(2, "randfile: invalid size: %s\n", argv[3]);
+      return 1;
+    }
+
+    if (parse_u64(argv[4], &seed) < 0) {
+      fprintf(2, "randfile: invalid seed: %s\n", argv[4]);
+      return 1;
+    }
+
+    return create_file(argv[2], size, seed);
+  }
+
+  fprintf(2, "randfile: mode is not implemented yet: %s\n",
+          argv[1]);
+  usage();
+  return 1;
+}
